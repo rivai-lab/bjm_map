@@ -352,18 +352,19 @@ button{touch-action:manipulation}
   .ptitle{display:none}
 }
 
-.demo{position:absolute;left:14px;bottom:30px;width:250px;background:rgba(252,250,245,.96);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.06);z-index:5}
+.demo{}
 .demo-h{width:100%;display:flex;justify-content:space-between;background:none;border:0;padding:9px 12px;font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--muted)}
-.demo-b{padding:4px 12px 10px;border-top:1px solid var(--line)}
+.demo-b{padding:0}
 .demo.closed .demo-b{display:none}
 .demo .big{font-family:var(--serif);font-size:30px;color:var(--accent);margin-top:6px}
 .demo .big.sm{font-size:22px}
 .demo .lbl{font-size:12px;color:var(--ink2);line-height:1.35;margin:4px 0}
-.demo .bars{display:flex;align-items:flex-end;gap:4px;height:60px;margin:8px 0 4px;border-bottom:1px solid var(--line)}
+.demo .bars{display:flex;align-items:flex-end;gap:6px;height:70px;margin:8px 0 4px;border-bottom:1px solid var(--line)}
 .demo .bars i{flex:1;background:#d9cfbd;transition:height .6s}
 .demo .bars i.cur{background:var(--accent)}
 .demo .note{font-size:10.5px;color:var(--muted);margin-top:6px}
-@media (max-width:760px){.demo{left:10px;top:122px;bottom:auto;width:auto;max-width:230px;z-index:26;border-radius:12px}body.sheet-full .demo{display:none}}
+
+.demo-tabs{display:flex;gap:4px;margin:8px 0 6px}.demo-tabs button{flex:1;border:1px solid var(--line);background:var(--paper);font-size:12px;padding:5px 6px;border-radius:14px}.demo-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -831,19 +832,19 @@ function periodStats(i){ const p=PERIODS[i]; let tot=0,city=0,n=0;
   DATA.forEach(d=>{ if(!presentIn(d,p)) return; const r=recFor(d,p); if(!r) return; n++; tot+=r.jews; if(CITY_IDS.has(d.id)) city+=r.jews; });
   return {tot,city,n,share:tot?city/tot:null}; }
 function renderDemo(anim){
-  let el=document.getElementById('demoCard');
-  if(!el){ el=document.createElement('div'); el.id='demoCard'; el.className='demo'+(innerWidth<=760?' closed':''); wrap.appendChild(el); }
+  const el=document.getElementById('demoSec'); if(!el) return;
   const st=PERIODS.map((_,i)=>periodStats(i)), cur=st[S.p], p=PERIODS[S.p];
-  const war=p.id==='The Holocaust';
+  const war=S.demoTab?S.demoTab==='war':p.id==='The Holocaust';
   const present=DATA.filter(d=>presentIn(d,p)), destroyed=present.filter(d=>d.holocaust).length;
-  el.innerHTML=`<button class="demo-h"><span>${war?'WAR LOSSES':'URBANIZATION'}</span><span>${el.classList.contains('closed')?'▸':'▾'}</span></button><div class="demo-b">
-   ${war?`<div class="big" data-to="${cur.tot}">0</div><div class="lbl">Jews recorded in these shtetls on the eve of the war</div>
+  el.innerHTML=`<div class="cap">Trends</div><div class="demo-b"><div class="demo-tabs"><button data-t="urb" class="${war?'':'on'}">Urbanization</button><button data-t="war" class="${war?'on':''}">War losses</button></div>
+   ${war&&p.id!=='The Holocaust'?`<div class="lbl">Losses are shown for the period <b>Second World War and the Holocaust</b> (1939–1945).</div><button class="link" id="goWar">Go to 1939–1945 ›</button>`:war?`<div class="big" data-to="${cur.tot}">0</div><div class="lbl">Jews recorded in these shtetls on the eve of the war</div>
      <div class="big sm" data-to="${destroyed}">0</div><div class="lbl">communities with documented destruction in the table</div>`
    :`<div class="lbl">Share of recorded Jewish residents living in the 18 largest cities</div>
      <div class="bars">${st.map((s,i)=>`<i class="${i===S.p?'cur':''}" title="${PERIODS[i].name}: ${s.share==null?'no data':Math.round(s.share*100)+'%'}" style="height:${s.share==null?2:Math.max(3,s.share*100)}%"></i>`).join('')}</div>
      <div class="lbl"><b>${cur.share==null?'No figures':Math.round(cur.share*100)+'%'}</b> in this period · ${cur.n} shtetls with figures</div>`}
    <div class="note">Based on records in the research table</div></div>`;
-  el.querySelector('.demo-h').onclick=()=>{el.classList.toggle('closed');renderDemo(false);};
+  el.querySelectorAll('.demo-tabs button').forEach(b=>b.onclick=()=>{S.demoTab=b.dataset.t;renderDemo(true);});
+  const gw=el.querySelector('#goWar'); if(gw) gw.onclick=()=>setPeriod(PERIODS.length-1);
   el.querySelectorAll('[data-to]').forEach(b=>{ const to=+b.dataset.to; if(!anim){b.textContent=fmt(to);return;}
     d3.select(b).transition().duration(1400).ease(d3.easeCubicOut).tween('n',()=>f=>{b.textContent=fmt(Math.round(to*f));}); });
 }
@@ -862,11 +863,11 @@ function renderTimeline(){
   const on=document.querySelector('#periods button.on'); if(on&&innerWidth<=760) on.scrollIntoView({inline:'center',block:'nearest'});
 }
 let prevP=null;
-function setPeriod(i){ prevP=S.p; tipHide(); if(typeof hideM==='function') hideM();
+function setPeriod(i){ prevP=S.p; S.demoTab=null; tipHide(); if(typeof hideM==='function') hideM();
   S.p=(i+PERIODS.length)%PERIODS.length;
   document.body.dataset.theme=PERIODS[S.p].theme||'';
   if(typeof renderLegendStates==='function') renderLegendStates();
-  renderTimeline(); renderHead(); drawStates(); if(prevP!=null&&prevP!==S.p) morphBorders(prevP,S.p); drawMarkers(true); renderPanel(); renderDemo(true); if(S.openPop) renderRail();
+  renderTimeline(); renderHead(); drawStates(); if(prevP!=null&&prevP!==S.p) morphBorders(prevP,S.p); drawMarkers(true); renderPanel(); if(S.openPop) renderRail();
 }
 document.getElementById('prev').onclick=()=>{stop();setPeriod(S.p-1)};
 document.getElementById('next').onclick=()=>{stop();setPeriod(S.p+1)};
@@ -1023,10 +1024,12 @@ function renderOverview(){
    <div class="stat"><div class="n">${withFig.length}</div><div class="l">with a population figure</div></div>
    <div class="stat"><div class="n">${fmt(sum)}</div><div class="l">Jewish residents in these records</div></div></div>
    ${noFig?`<div class="tag warn">${noFig} shtetls have no figure for this period</div>`:''}</div>
+  <div class="sec demo" id="demoSec"></div>
   <div class="sec"><div class="cap">Shtetls in this period · ${present.length}</div>
    <div class="list">${present.map(d=>({d,r:recFor(d,p)})).sort((x,y)=>(y.r?y.r.jews:-1)-(x.r?x.r.jews:-1)||x.d.en.localeCompare(y.d.en))
      .map(x=>`<button data-id="${x.d.id}"><span>${esc(x.d.en)}</span><span class="v">${x.r?fmt(x.r.jews)+' · '+x.r.year:'no figure'} ›</span></button>`).join('')||'<div class="empty">No shtetls recorded for this period yet.</div>'}</div></div>
   <div class="sec" style="font-size:12px;color:var(--muted)">Source: client research table, ${DATA.length} shtetls with coordinates. Period divisions are editorial and subject to academic review.</div>`;
+  renderDemo(true);
   panel.querySelectorAll('.list button').forEach(b=>b.onclick=()=>{ select(b.dataset.id); if(typeof MOBILE!=='undefined'&&MOBILE) setSheet('full'); });
 }
 
