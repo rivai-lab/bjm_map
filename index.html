@@ -365,6 +365,7 @@ button{touch-action:manipulation}
 .demo .note{font-size:10.5px;color:var(--muted);margin-top:6px}
 
 .demo-tabs{display:flex;gap:4px;margin:8px 0 6px}.demo-tabs button{flex:1;border:1px solid var(--line);background:var(--paper);font-size:12px;padding:5px 6px;border-radius:14px}.demo-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.terr{display:grid;grid-template-columns:18px 1fr 64px;gap:10px;align-items:center;margin:8px 0;font-size:13px}.terr .swatch{margin:0;width:16px;height:16px}.terr .tn span{color:var(--muted);font-size:12px}.terr .tb{height:5px;background:#e6dfd2;margin-top:5px}.terr .tb i{display:block;height:100%;opacity:.9}.terr .tv{text-align:right;font-family:var(--serif);font-size:16px;color:var(--ink)}.terr .tv span{font-family:var(--sans);font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -826,6 +827,7 @@ function morphBorders(a,b){
     mine.transition().duration(250).style('opacity',0).remove(); gMorph=null; },T);
 }
 
+const BY_SHARE={"1500":[["Poland-Lithuania",99.3],["Grand Duchy of Moscow",0.6]],"1600":[["Poland-Lithuania",98.8],["Tsardom of Muscovy",1.2]],"1650":[["Polish\u2013Lithuanian Commonwealth",98.8],["Tsardom of Muscovy",1.2]],"1815":[["Russian Empire",100.0]],"1914":[["Russian Empire",100.0]],"1930":[["White Russia",60.7],["Poland",39.2]],"1938":[["USSR",65.7],["Poland",34.2]]};
 /* ---------- demo cards: urbanization & war losses ---------- */
 const CITY_IDS=new Set(DATA.filter(d=>d.shapeKind==='approx').map(d=>d.id));
 function periodStats(i){ const p=PERIODS[i]; let tot=0,city=0,n=0;
@@ -1025,6 +1027,11 @@ function renderOverview(){
    <div class="stat"><div class="n">${fmt(sum)}</div><div class="l">Jewish residents in these records</div></div></div>
    ${noFig?`<div class="tag warn">${noFig} shtetls have no figure for this period</div>`:''}</div>
   <div class="sec demo" id="demoSec"></div>
+  ${(()=>{ const rows=BY_SHARE[p.borders]||[]; const fc=GEO.b[p.borders];
+    const cnt={}; present.forEach(d=>{ const f=fc.features.find(f=>d3.geoContains(f,[d.lon,d.lat])); const n=f?f.properties.NAME:'other'; cnt[n]=(cnt[n]||0)+1; });
+    return `<div class="sec"><div class="cap">Modern Belarus in this period</div><div class="pop-note" style="margin:0 0 8px">Which states the territory of today's Belarus — and its shtetls — belonged to (borders c. ${p.borders}).</div>
+     ${rows.map(([n,pc])=>`<div class="terr"><span class="swatch" style="background:${colorOf(n)}"></span><div class="tn"><b>${n}</b>${STATE_NOTES[n]?`<span> · ${STATE_NOTES[n]}</span>`:''}<div class="tb"><i style="width:${pc}%;background:${colorOf(n)}"></i></div></div><div class="tv">${pc>=1?Math.round(pc):'<1'}%<br><span>${cnt[n]||0} shtetls</span></div></div>`).join('')}
+     <div class="note" style="font-size:10.5px;color:var(--muted);margin-top:6px">Share of today's territory, approximate</div></div>`; })()}
   <div class="sec"><div class="cap">Shtetls in this period · ${present.length}</div>
    <div class="list">${present.map(d=>({d,r:recFor(d,p)})).sort((x,y)=>(y.r?y.r.jews:-1)-(x.r?x.r.jews:-1)||x.d.en.localeCompare(y.d.en))
      .map(x=>`<button data-id="${x.d.id}"><span>${esc(x.d.en)}</span><span class="v">${x.r?fmt(x.r.jews)+' · '+x.r.year:'no figure'} ›</span></button>`).join('')||'<div class="empty">No shtetls recorded for this period yet.</div>'}</div></div>
