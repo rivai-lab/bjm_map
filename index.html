@@ -320,6 +320,27 @@ body.panel-hidden .showpanel{display:block}
 .toggle i{width:34px;height:20px;border-radius:10px;background:#d6d0c3;position:relative;transition:.2s;flex:none}
 .toggle i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
 .toggle.on i{background:var(--accent)}.toggle.on i::after{left:16px}
+
+button{touch-action:manipulation}
+.mcard{display:none}
+@media (max-width:760px){
+  .zoom{display:flex!important;top:122px;bottom:auto;right:10px;z-index:26}
+  body.sheet-full .zoom{display:none!important}
+  .zoom button{width:40px;height:40px;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:18px}
+  .legend{z-index:26}
+  .mcard{position:fixed;left:10px;right:10px;bottom:calc(var(--peek) + 10px);z-index:45;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);overflow:hidden}
+  .mcard.show{display:grid;grid-template-columns:96px 1fr;}
+  .mcard .th{background:#eae5d8;min-height:100px}.mcard .th svg{width:100%;height:100%;display:block}
+  .mcard .bd{padding:10px 12px 12px;position:relative}
+  .mcard .nm{font-family:var(--serif);font-size:19px;padding-right:24px}
+  .mcard .al{font-size:12px;color:var(--muted)}
+  .mcard .mt{font-size:12.5px;color:var(--ink2);margin-top:5px;line-height:1.4}
+  .mcard .go{margin-top:8px;background:var(--accent);color:#fff;border:0;border-radius:16px;padding:7px 14px;font-size:13px}
+  .mcard .x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:20px;color:var(--muted)}
+  .mcard.ico{left:10px;right:10px}
+  .pop-close{position:absolute;top:10px;right:12px;background:none;border:0;font-size:22px;color:var(--muted)}
+}
+@media (min-width:761px){.pop-close{display:none}}
 </style>
 </head>
 <body>
@@ -340,6 +361,7 @@ body.panel-hidden .showpanel{display:block}
     <div class="zoom"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button><button id="zreset" title="Reset view">⊙</button></div>
     <div class="hover-card" id="hover"></div>
     <div class="tip-card" id="tipCard"></div>
+    <div class="mcard" id="mcard"></div>
     <button class="showpanel" id="showPanel">‹ Show panel</button>
     <div class="legend closed" id="legend"><button id="lgToggle"><span>MAP KEY</span><span id="lgArrow">▸</span></button><div class="lg-body" id="lgBody"></div></div>
     <div class="credit">Borders: historical-basemaps (approximate) · Modern Belarus: Natural Earth</div>
@@ -422,7 +444,7 @@ rewindFC(GEO.land); rewindFC(GEO.by); rewindFC(GEO.lakes); rewindFC(GEO.lakes_eu
 
 /* ---------- institution icons ---------- */
 const ICO={
- synagogue:{label:'Synagogue / prayer house',color:'#7a5a1e',svg:'<path d="M12 5v12M7 8v5a5 5 0 0 0 10 0V8M9.5 9.5v3.5a2.5 2.5 0 0 0 5 0V9.5M9 19h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="4" r="1" fill="currentColor"/><circle cx="7" cy="7" r="1" fill="currentColor"/><circle cx="17" cy="7" r="1" fill="currentColor"/>'},
+ synagogue:{label:'Synagogue / prayer house',color:'#7a5a1e',svg:'<path d="M9 7V8.5A3 3 0 0 0 15 8.5V7M6 7V8.5A6 6 0 0 0 18 8.5V7M3 7V8.5A9 9 0 0 0 21 8.5V7M12 7V19M8 20.5H16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="3" cy="5" r="1.1" fill="currentColor"/><circle cx="6" cy="5" r="1.1" fill="currentColor"/><circle cx="9" cy="5" r="1.1" fill="currentColor"/><circle cx="12" cy="5" r="1.1" fill="currentColor"/><circle cx="15" cy="5" r="1.1" fill="currentColor"/><circle cx="18" cy="5" r="1.1" fill="currentColor"/><circle cx="21" cy="5" r="1.1" fill="currentColor"/>'},
  school:{label:'School / cheder / yeshiva',color:'#2f5d8a',svg:'<path d="M4 6.5c3-1.2 5.5-1.2 8 .5 2.5-1.7 5-1.7 8-.5V18c-3-1.2-5.5-1.2-8 .5-2.5-1.7-5-1.7-8-.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7v11" stroke="currentColor" stroke-width="1.4"/>'},
  hospital:{label:'Hospital / clinic',color:'#c0392b',svg:'<path d="M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5Z" fill="currentColor"/>'},
  cemetery:{label:'Cemetery',color:'#5d5a52',svg:'<path d="M8 20V10a4 4 0 0 1 8 0v10Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20h14M10.5 12.5h3" stroke="currentColor" stroke-width="1.5"/>'},
@@ -499,6 +521,7 @@ const FILTERS=[
  {key:'pol',label:'Political groups',icon:'pol',nodata:'Political groups'}
 ];
 function renderRail(){
+  document.querySelectorAll('body > #pop').forEach(e=>e.remove());
   const r=document.getElementById('rail');
   r.innerHTML='<div class="rail-cap">Filters</div>'+FILTERS.map(f=>`<button class="dot ${f.nodata?'nodata':''} ${isActive(f.key)?'active':''} ${S.openPop===f.key?'open':''}" data-k="${f.key}" aria-label="${f.label}">${ICONS[f.icon]}<span class="tip">${f.label}${f.nodata?' · no data yet':''}</span></button>`).join('')
    +'<div class="popover" id="pop"></div>';
@@ -520,7 +543,9 @@ function renderPop(btn){
   if(k==='occ'||k==='pol'){const F=FILTERS.find(x=>x.key===k); h=`<div class="pop-cap">Filter</div><div class="pop-title">${F.label}</div><div class="todo"><b>No data yet.</b> The filter appears as soon as the column “${F.nodata}” is filled in the research table.</div>`;}
 
   if(isActive(k)||k==='size'||k==='share'||k==='inst') h+=`<div class="pop-foot"><span>${countMatching()} of ${visibleCount()} on map</span><button class="link" id="resetF">Reset all</button></div>`;
-  pop.innerHTML=h; pop.classList.add('show');
+  pop.innerHTML='<button class="pop-close" aria-label="Close">×</button>'+h; pop.classList.add('show');
+  if(innerWidth<=760){ document.body.appendChild(pop); }
+  pop.querySelector('.pop-close').onclick=e=>{e.stopPropagation();S.openPop=null;renderRail();};
   pop.style.top=Math.max(8,btn.offsetTop-8)+'px';
   pop.onclick=e=>e.stopPropagation();
   pop.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
@@ -634,15 +659,15 @@ function drawMarkers(){
   all.attr('transform',x=>{const q=proj([x.d.lon,x.d.lat]);return `translate(${q[0]},${q[1]})`;})
     .classed('nofig',x=>S.popMode&&x.d.periods.length&&!x.r).classed('undated',x=>S.popMode&&!x.d.periods.length)
     .classed('destroyed',x=>S.popMode&&p.id==='The Holocaust'&&!!x.d.holocaust&&!!x.r)
-    .classed('dim',x=>!matches(x.d)).classed('selected',x=>S.sel===x.d.id)
-    .on('click',(e,x)=>{e.stopPropagation();select(x.d.id);})
+    .classed('dim',x=>!matches(x.d)).classed('selected',x=>S.sel===x.d.id||S.preview===x.d.id)
+    .on('click',(e,x)=>{e.stopPropagation(); isTouchUI()?mobilePreview(x.d):select(x.d.id);})
     .on('mouseenter',(e,x)=>tipShow(e,x)).on('mousemove',(e,x)=>tipMove(e)).on('mouseleave',()=>tipHide());
   // outlines (visible when zoomed in) and institution icons
   const sh=gShape.selectAll('g.sh').data(rows,x=>x.d.id); sh.exit().remove();
   const she=sh.enter().append('g').attr('class','sh'); she.append('path').attr('class','shape'); she.append('text').attr('class','shape-label').attr('text-anchor','middle');
   she.merge(sh).each(function(x){ const g=d3.select(this);
     g.select('path').attr('d',path(x.d.shapeF)).classed('generic',x.d.shapeKind==='generic').classed('selected',S.sel===x.d.id).classed('dim',!matches(x.d))
-      .on('click',e=>{e.stopPropagation();select(x.d.id);}).on('mouseenter',e=>tipShow(e,x)).on('mousemove',e=>tipMove(e)).on('mouseleave',()=>tipHide());
+      .on('click',e=>{e.stopPropagation(); isTouchUI()?mobilePreview(x.d):select(x.d.id);}).on('mouseenter',e=>tipShow(e,x)).on('mousemove',e=>tipMove(e)).on('mouseleave',()=>tipHide());
     const b=path.bounds(x.d.shapeF); x.sz=Math.max(b[1][0]-b[0][0],b[1][1]-b[0][1]); x.cx=(b[0][0]+b[1][0])/2; x.top=b[0][1];
     g.select('text').text(x.d.en).attr('data-x',x.cx).attr('data-y',x.top);
   });
@@ -653,7 +678,7 @@ function drawMarkers(){
   ige.append('g').attr('class','gl').attr('transform','translate(-9,-9) scale(.75)');
   ige.merge(ig).each(function(r){ const g=d3.select(this),q=proj(r.ic.at); r.q=q;
     g.select('.gl').html(ICO[r.ic.t].svg).style('color',ICO[r.ic.t].color);
-  }).on('click',(e,r)=>{e.stopPropagation(); if(innerWidth<=760||matchMedia('(hover:none)').matches){hover(e,ICO[r.ic.t].label+': '+r.ic.x.name);clearTimeout(window._ht);window._ht=setTimeout(()=>hover(null),3500);} else select(r.x.d.id);})
+  }).on('click',(e,r)=>{e.stopPropagation(); if(isTouchUI()) mobileIcon(r); else select(r.x.d.id);})
     .on('mouseenter',(e,r)=>icoTip(e,r)).on('mousemove',e=>tipMove(e)).on('mouseleave',()=>tipHide());
   // labels for large places and the selected one
   const lbl=rows.filter(x=>(x.r&&x.r.jews>=4000)||x.d.shapeKind==='approx'||S.sel===x.d.id);
@@ -723,7 +748,7 @@ function renderTimeline(){
   document.getElementById('tlPos').textContent=innerWidth<=760?PERIODS[S.p].name:`Period ${S.p+1} of ${PERIODS.length}`;
   const on=document.querySelector('#periods button.on'); if(on&&innerWidth<=760) on.scrollIntoView({inline:'center',block:'nearest'});
 }
-function setPeriod(i){ tipHide();
+function setPeriod(i){ tipHide(); if(typeof hideM==='function') hideM();
   S.p=(i+PERIODS.length)%PERIODS.length;
   document.body.dataset.theme=PERIODS[S.p].theme||'';
   if(typeof renderLegendStates==='function') renderLegendStates();
@@ -768,6 +793,33 @@ function phImage(seed,kind,label){
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
 function mediaPH(items){ return `<div class="media-ph">${items.map(t=>`<div class="ph">${t}</div>`).join('')}</div><div class="media-note">Placeholder · photos, documents or video can be attached here</div>`; }
+
+/* ---------- mobile tap previews ---------- */
+const isTouchUI=()=>innerWidth<=760||matchMedia('(hover:none)').matches;
+const mcard=document.getElementById('mcard');
+function hideM(){mcard.className='mcard';mcard.innerHTML='';}
+function mobilePreview(d){
+  const p=PERIODS[S.p], r=recFor(d,p);
+  S.preview=d.id; focusOn(d); drawMarkers();
+  mcard.innerHTML=`<div class="th">${phImage(d.id,'town','')}</div><div class="bd"><button class="x" aria-label="Close">×</button>
+   <div class="nm">${esc(d.en)}</div><div class="al">${subNames(d)}</div>
+   <div class="mt">${r?`${fmt(r.jews)} Jews in ${r.year}${r.share!=null?' · '+r.share+'%':''}`:'No population figure for this period'}${d.icons.length?`<br>${d.icons.length} institution${d.icons.length>1?'s':''} in the table`:''}</div>
+   <button class="go">Open profile ›</button></div>`;
+  mcard.className='mcard show';
+  mcard.querySelector('.x').onclick=e=>{e.stopPropagation();hideM();};
+  mcard.querySelector('.go').onclick=e=>{e.stopPropagation();hideM();select(d.id);};
+}
+function mobileIcon(r){
+  const x=r.ic.x, y=(x.desc.match(/\b(1[4-9]\d\d)\b/)||[])[1];
+  mcard.innerHTML=`<div class="th">${phImage(r.x.d.id+x.name,r.ic.t==='other'||r.ic.t==='hospital'?'street':'town','')}</div><div class="bd"><button class="x" aria-label="Close">×</button>
+   <div class="al" style="color:${ICO[r.ic.t].color};font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px">${ICO[r.ic.t].label}</div>
+   <div class="nm" style="font-size:17px">${esc(x.name)}</div>
+   <div class="mt">${esc(x.desc.length>120?x.desc.slice(0,120)+'…':x.desc)}</div>
+   <div class="al" style="margin-top:4px">${esc(r.x.d.en)}${y?' · '+y:''} · location illustrative</div></div>`;
+  mcard.className='mcard show ico';
+  mcard.querySelector('.x').onclick=e=>{e.stopPropagation();hideM();};
+}
+mcard.onclick=e=>e.stopPropagation();
 
 /* ---------- rich hover card ---------- */
 const tipEl=document.getElementById('tipCard');
@@ -926,7 +978,7 @@ function renderCard(d){
 const MOBILE=matchMedia('(max-width:760px)').matches;
 const NOHOVER=matchMedia('(hover:none)').matches;
 let sheetState='peek';
-function setSheet(s){sheetState=s;document.body.classList.remove('sheet-half','sheet-full');if(s!=='peek')document.body.classList.add('sheet-'+s);}
+function setSheet(s){ if(s!=='peek'&&typeof hideM==='function') hideM(); sheetState=s;document.body.classList.remove('sheet-half','sheet-full');if(s!=='peek')document.body.classList.add('sheet-'+s);}
 if(MOBILE){
   const sheet=document.createElement('div'); sheet.className='sheet'; sheet.id='sheet';
   sheet.innerHTML='<div class="sheet-handle" id="handle"><i></i></div>';
@@ -953,7 +1005,7 @@ if(MOBILE){
     res.querySelectorAll('button').forEach(b=>b.onclick=()=>{res.style.display='none';q.value='';q.blur();select(b.dataset.id);});};
   document.getElementById('mburger').onclick=e=>{e.stopPropagation();openMenu();};
   // tapping the map background collapses the sheet
-  svg.on('click.sheet',e=>{if(e.target.tagName==='svg'||e.target.classList.contains('state')) setSheet('peek');});
+  svg.on('click.sheet',e=>{if(e.target.tagName==='svg'||e.target.classList.contains('state')||e.target.tagName==='path'&&!e.target.closest('.sh')){ setSheet('peek'); hideM(); S.preview=null; drawMarkers(); }});
 }
 
 /* ---------- top drawer menu ---------- */
