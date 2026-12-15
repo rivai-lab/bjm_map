@@ -367,31 +367,37 @@ button{touch-action:manipulation}
 .demo-tabs{display:flex;gap:4px;margin:8px 0 6px}.demo-tabs button{flex:1;border:1px solid var(--line);background:var(--paper);font-size:12px;padding:5px 6px;border-radius:14px}.demo-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .terr{display:grid;grid-template-columns:18px 1fr 64px;gap:10px;align-items:center;margin:8px 0;font-size:13px}.terr .swatch{margin:0;width:16px;height:16px}.terr .tn span{color:var(--muted);font-size:12px}.terr .tb{height:5px;background:#e6dfd2;margin-top:5px}.terr .tb i{display:block;height:100%;opacity:.9}.terr .tv{text-align:right;font-family:var(--serif);font-size:16px;color:var(--ink)}.terr .tv span{font-family:var(--sans);font-size:11px;color:var(--muted)}
 
-#deck3d{position:absolute;inset:0;display:none;background:#0d0f14;z-index:1}
+#deck3d{position:absolute;inset:0;display:none;background:var(--sea);z-index:1}
 .zoom{z-index:7}
 body.mode3d #deck3d{display:block}
 body.mode3d #map,body.mode3d .map-head,body.mode3d .legend,body.mode3d .credit{display:none!important}
-body.mode3d .mapwrap{background:#0d0f14}
 .zoom .b3d{font-size:12px;font-weight:700;letter-spacing:.04em}
 .zoom .b3d.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-body.mode3d .zoom button{background:#1c1f27;color:#e8e8ec;border-color:#3a3d48}
-body.mode3d .zoom .b3d.on{background:var(--accent);border-color:var(--accent)}
-#leg3d{display:none;position:absolute;left:14px;bottom:14px;width:290px;background:rgba(18,20,26,.93);border:1px solid #33363f;color:#d8d8de;padding:10px 12px;font-size:12px;z-index:6;border-radius:4px}
+#leg3d{display:none;position:absolute;left:14px;bottom:14px;width:290px;background:rgba(252,250,245,.96);border:1px solid var(--line);color:var(--ink2);padding:10px 12px;font-size:12px;z-index:6;box-shadow:0 4px 16px rgba(0,0,0,.06)}
 body.mode3d #leg3d{display:block}
 #leg3d .l3m{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
-#leg3d .l3m button{background:#262a34;color:#cfd0d6;border:1px solid #3a3d48;border-radius:12px;padding:4px 9px;font-size:11.5px}
-#leg3d .l3m button.on{background:#e2643a;border-color:#e2643a;color:#fff}
+#leg3d .l3m button{background:var(--paper);color:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:4px 9px;font-size:11.5px}
+#leg3d .l3m button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #leg3d .l3g{height:9px;border-radius:5px;margin:6px 0 3px}
-#leg3d .l3a{display:flex;justify-content:space-between;color:#9a9ca6;font-size:10.5px}
-#leg3d .l3s{color:#b9bac2;margin:3px 0}
-#leg3d .l3n{color:#8b8d97;font-size:10.5px;margin-top:6px;line-height:1.35}
-@media (max-width:760px){#leg3d .l3n:last-child{display:none}}
+#leg3d .l3a{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px}
+#leg3d .l3s{color:var(--ink2);margin:3px 0}
+#leg3d .l3n{color:var(--muted);font-size:10.5px;margin-top:6px;line-height:1.35}
 #leg3d .l3r{display:flex;align-items:center;gap:7px;margin:3px 0}
 #leg3d .l3r i{width:12px;height:12px;border-radius:50%;display:inline-block}
 @media (max-width:760px){
   #leg3d{left:10px;right:10px;width:auto;bottom:calc(var(--peek) + 10px);max-height:34vh;overflow:auto}
   body.sheet-half #leg3d,body.sheet-full #leg3d{display:none}
 }
+.badge{cursor:pointer;font:inherit;font-size:11.5px}
+.badge:hover{border-color:var(--accent)}
+.vmodal{position:fixed;inset:0;background:rgba(30,28,24,.4);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+.vmodal.show{display:flex}
+.vbox{background:var(--card);border:1px solid var(--line);max-width:520px;width:100%;max-height:86vh;overflow:auto;padding:22px 24px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.vclose{position:absolute;top:10px;right:14px;background:none;border:0;font-size:24px;color:var(--muted)}
+.vitem{border-left:3px solid var(--line);padding:6px 0 6px 12px;margin:12px 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.vitem.cur{border-left-color:var(--accent)}
+.vh{display:flex;align-items:center;gap:8px;margin-bottom:2px}.vh b{font-family:var(--serif);font-size:17px;color:var(--ink)}
+.vh span{font-size:11px;background:var(--accent);color:#fff;padding:1px 7px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -401,7 +407,7 @@ body.mode3d #leg3d{display:block}
     <div class="museum">Virtual Belarusian<br>Jewish Museum</div>
     <div class="divider"></div>
     <div><div class="title">Historical Atlas</div><div class="subtitle">Jewish shtetls of Belarus</div></div>
-    <div class="badge">Prototype · data from the client research table (Dec 2026)</div><button class="burger" id="burger" aria-label="Menu"><span></span></button>
+    <button class="badge" id="verBadge" title="Version history">Prototype V.4 · data from the client research table <span style="color:var(--accent)">ⓘ</span></button><button class="burger" id="burger" aria-label="Menu"><span></span></button>
   </header>
 
   <nav class="rail" id="rail"></nav>
@@ -431,6 +437,14 @@ body.mode3d #leg3d{display:block}
 
 <div class="msearch" id="msearch"><button class="mb" id="mburger" aria-label="Menu"><span></span></button><input id="mq" placeholder="Search a shtetl…" autocomplete="off"><div class="mlogo">✱</div></div>
 <div class="mresults" id="mresults"></div>
+<div class="vmodal" id="vmodal"><div class="vbox">
+  <button class="vclose" id="vclose" aria-label="Close">×</button>
+  <div class="pop-cap">Prototype</div><div class="pop-title" style="font-size:24px">Version history</div>
+  <div class="vitem cur"><div class="vh"><b>V.4</b><span>current</span></div><div>3D mode: extruded columns of Jewish population on the map (deck.gl), camera tilt, 2D / 3D switch. Display modes: population, share, change between periods, war losses, institutions, regional density.</div></div>
+  <div class="vitem"><div class="vh"><b>V.3</b></div><div>Connected to the client research table: real shtetls, census records, institutions, sources. Only fields present in the table are shown. Shtetl profile, period overview, trends, shtetl outlines with institution icons, animated borders, mobile version.</div></div>
+  <div class="vitem"><div class="vh"><b>V.2</b></div><div>Full set of hypotheses: all filters, visualization modes and ways to display information, to choose what goes into the MVP.</div></div>
+  <div class="vitem"><div class="vh"><b>V.1</b></div><div>First concept prototypes: initial map layout and interaction ideas.</div></div>
+</div></div>
 <div class="drawer-back" id="drawerBack"></div>
 <div class="drawer" id="drawer"><button class="mclose" onclick="closeMenu()">×</button>
   <div class="dcol dnav" id="dnav">
@@ -17789,10 +17803,10 @@ const leg3=document.createElement('div'); leg3.id='leg3d'; wrap.appendChild(leg3
 
 // colour scales
 const lerp=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
-function shareColor(s){ if(s==null) return [140,140,150];
-  const A=[40,110,255],B=[170,80,220],C=[255,90,40]; const t=Math.max(0,Math.min(1,(s-20)/60));
+function shareColor(s){ if(s==null) return [150,150,150];
+  const A=[46,160,67],B=[245,150,30],C=[214,39,40]; const t=Math.max(0,Math.min(1,(s-20)/60));
   return t<.5?lerp(A,B,t*2):lerp(B,C,(t-.5)*2); }
-function changeColor(r){ if(r==null) return [130,130,140]; if(r>1.1) return [60,205,120]; if(r<0.9) return [240,70,60]; return [235,190,70]; }
+function changeColor(r){ if(r==null) return [130,130,140]; if(r>1.1) return [46,160,67]; if(r<0.9) return [214,39,40]; return [245,150,30]; }
 
 // one row per shtetl in the active period (table first, demo fills gaps)
 function rows3D(){
@@ -17813,24 +17827,24 @@ function rows3D(){
   return out;
 }
 function instColor(icons){ if(!icons.length) return [120,120,130]; const c={}; icons.forEach(i=>c[i.t]=(c[i.t]||0)+1);
-  const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]; return d3.color(ICO[t].color).brighter(1.2).rgb(); }
+  const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]; return d3.color(ICO[t].color).rgb(); }
 
 function layers3D(){
   const p=PERIODS[S.p], data=rows3D(), m=S.mode3D;
   const base=[
-    new deck.GeoJsonLayer({id:'land',data:GEO.land,filled:true,stroked:false,getFillColor:[22,24,31]}),
+    new deck.GeoJsonLayer({id:'land',data:GEO.land,filled:true,stroked:false,getFillColor:[241,237,228]}),
     new deck.GeoJsonLayer({id:'states-'+p.borders,data:GEO.b[p.borders],filled:true,stroked:true,
-      getFillColor:f=>{const c=d3.color(colorOf(f.properties.NAME)).rgb();return [c.r,c.g,c.b,46];},getLineColor:f=>{const c=d3.color(colorOf(f.properties.NAME)).rgb();return [c.r,c.g,c.b,150];},lineWidthMinPixels:1}),
-    new deck.GeoJsonLayer({id:'lakes',data:{type:'FeatureCollection',features:[...GEO.lakes.features,...GEO.lakes_eu.features]},filled:true,stroked:false,getFillColor:[38,58,82]}),
-    new deck.GeoJsonLayer({id:'rivers',data:{type:'FeatureCollection',features:[...GEO.rivers.features,...GEO.rivers_eu.features]},stroked:true,filled:false,getLineColor:[70,110,150,170],lineWidthMinPixels:.6,getLineWidth:f=>f.properties.scalerank<=6?900:300}),
-    new deck.GeoJsonLayer({id:'belarus',data:GEO.by,filled:false,stroked:true,getLineColor:[235,235,240,230],lineWidthMinPixels:2})
+      getFillColor:f=>{const c=d3.color(colorOf(f.properties.NAME)).rgb();return [c.r,c.g,c.b,105];},getLineColor:f=>{const c=d3.color(colorOf(f.properties.NAME)).darker(1.1).rgb();return [c.r,c.g,c.b,200];},lineWidthMinPixels:1}),
+    new deck.GeoJsonLayer({id:'lakes',data:{type:'FeatureCollection',features:[...GEO.lakes.features,...GEO.lakes_eu.features]},filled:true,stroked:false,getFillColor:[201,219,227]}),
+    new deck.GeoJsonLayer({id:'rivers',data:{type:'FeatureCollection',features:[...GEO.rivers.features,...GEO.rivers_eu.features]},stroked:true,filled:false,getLineColor:[91,147,184,220],lineWidthMinPixels:.6,getLineWidth:f=>f.properties.scalerank<=6?900:300}),
+    new deck.GeoJsonLayer({id:'belarus',data:GEO.by,filled:false,stroked:true,getLineColor:[17,17,17,255],lineWidthMinPixels:2.2})
   ];
   const tr={getElevation:{duration:800},getFillColor:{duration:600}};
-  const mat={ambient:.45,diffuse:.6,shininess:40,specularColor:[255,255,255]};
+  const mat={ambient:.6,diffuse:.5,shininess:30,specularColor:[255,255,255]};
   if(m==='density'){
     base.push(new deck.HexagonLayer({id:'hex',data:data.filter(r=>!r.dim),getPosition:r=>r.pos,radius:D3CFG.hexRadius,extruded:true,pickable:true,
       getElevationWeight:r=>r.jews,elevationAggregation:'SUM',getColorWeight:r=>r.jews,colorAggregation:'SUM',elevationRange:[0,160000],elevationScale:1,coverage:.9,
-      colorRange:[[40,110,255],[90,100,240],[150,85,225],[200,80,170],[240,90,90],[255,120,40]],material:mat,transitions:{elevationScale:600}}));
+      colorRange:[[46,160,67],[140,190,60],[245,200,40],[245,150,30],[230,90,30],[214,39,40]],material:mat,transitions:{elevationScale:600}}));
     return base;
   }
   const war=m==='war';
@@ -17838,12 +17852,12 @@ function layers3D(){
     radius:D3CFG.radius,extruded:true,pickable:true,material:mat,
     getElevation:r=>{ if(m==='share') return (r.share||0)*D3CFG.shareScale; if(m==='inst') return Math.max(r.inst,.15)*D3CFG.instScale; return r.jews*D3CFG.popScale*(r.dim?.35:1); },
     getFillColor:r=>{ let c;
-      if(m==='change') c=changeColor(r.ratio); else if(m==='inst') c=instColor(r.icons); else if(war) c=r.holo?[205,40,45]:[120,125,140]; else c=shareColor(r.share);
+      if(m==='change') c=changeColor(r.ratio); else if(m==='inst') c=instColor(r.icons); else if(war) c=r.holo?[214,39,40]:[140,140,140]; else c=shareColor(r.share);
       return [...(Array.isArray(c)?c:[c.r,c.g,c.b]), r.dim?70:(war&&!r.holo?160:235)]; },
     updateTriggers:{getElevation:[m,S.p,JSON.stringify([...S.filters.inst]),S.filters.size,S.filters.share],getFillColor:[m,S.p,JSON.stringify([...S.filters.inst]),S.filters.size,S.filters.share]},
     transitions:tr}));
   if(war) base.push(new deck.ColumnLayer({id:'ghost',data:data.filter(r=>r.holo),getPosition:r=>r.pos,radius:D3CFG.radius*1.35,diskResolution:20,extruded:true,wireframe:false,
-    getElevation:r=>r.jews*D3CFG.popScale,getFillColor:[255,255,255,26],transitions:tr}));
+    getElevation:r=>r.jews*D3CFG.popScale,getFillColor:[60,50,45,40],transitions:tr}));
   return base;
 }
 function tip3D(info){
@@ -17851,21 +17865,21 @@ function tip3D(info){
   if(S.mode3D==='density'){ const pts=(o.points||[]).map(p=>p.source||p).filter(Boolean);
     const sum=pts.reduce((a,b)=>a+(b.jews||0),0); return {html:`<b>${fmt(sum)} Jews</b><br>${pts.map(p=>esc(p.name)).slice(0,8).join(', ')}${pts.length>8?'…':''}`,style:TIPSTYLE}; }
   const ch=o.ratio!=null?`<br>Change since ${o.prevYear}: ${o.ratio>=1?'+':''}${Math.round((o.ratio-1)*100)}%`:'';
-  return {html:`<b style="font-family:Georgia;font-size:15px">${esc(o.name)}</b>${o.demo?' <span style="color:#ffb27a">· demo</span>':''}<br>${o.year}: <b>${fmt(o.jews)}</b> Jews<br>Total population: ${o.total?fmt(o.total):'—'}<br>Jewish share: ${o.share!=null?Math.round(o.share)+'%':'n/a'}${S.mode3D==='inst'?`<br>Institutions in table: ${o.inst}`:''}${S.mode3D==='change'?ch:''}${S.mode3D==='war'&&o.holo?'<br><span style="color:#ff7a7a">Destruction documented</span>':''}`,style:TIPSTYLE};
+  return {html:`<b style="font-family:Georgia;font-size:15px">${esc(o.name)}</b>${o.demo?' <span style="color:#ffcf99">· demo</span>':''}<br>${o.year}: <b>${fmt(o.jews)}</b> Jews<br>Total population: ${o.total?fmt(o.total):'—'}<br>Jewish share: ${o.share!=null?Math.round(o.share)+'%':'n/a'}${S.mode3D==='inst'?`<br>Institutions in table: ${o.inst}`:''}${S.mode3D==='change'?ch:''}${S.mode3D==='war'&&o.holo?'<br><span style="color:#ff7a7a">Destruction documented</span>':''}`,style:TIPSTYLE};
 }
-const TIPSTYLE={background:'rgba(18,20,26,.95)',color:'#eee',fontFamily:'Arial',fontSize:'12.5px',lineHeight:'1.5',padding:'8px 11px',borderRadius:'4px',border:'1px solid #3a3d48',maxWidth:'260px'};
+const TIPSTYLE={background:'rgba(40,40,37,.94)',color:'#fff',fontFamily:'Arial',fontSize:'12.5px',lineHeight:'1.5',padding:'8px 11px',borderRadius:'4px',border:'1px solid #3a3d48',maxWidth:'260px'};
 
 function renderLeg3(){
   const m=S.mode3D, war=m==='war', demoIn=rows3D().some(r=>r.demo);
-  const grad=m==='change'?`<div class="l3g" style="background:linear-gradient(90deg,rgb(240,70,60),rgb(235,190,70),rgb(60,205,120))"></div><div class="l3a"><span>decline</span><span>stable</span><span>growth</span></div>`
-   :m==='war'?`<div class="l3r"><i style="background:rgb(205,40,45)"></i>destruction documented</div><div class="l3r"><i style="background:rgb(120,125,140)"></i>no data in table</div><div class="l3r"><i style="background:rgba(255,255,255,.25)"></i>pre-war height (ghost)</div>`
-   :m==='inst'?Object.values(ICO).map(o=>`<div class="l3r"><i style="background:${d3.color(o.color).brighter(1.2)}"></i>${o.label}</div>`).join('')
-   :m==='density'?`<div class="l3g" style="background:linear-gradient(90deg,rgb(40,110,255),rgb(150,85,225),rgb(255,120,40))"></div><div class="l3a"><span>fewer</span><span>more Jews per hexagon (~28 km)</span></div>`
-   :`<div class="l3g" style="background:linear-gradient(90deg,rgb(40,110,255),rgb(170,80,220),rgb(255,90,40))"></div><div class="l3a"><span>20%</span><span>50%</span><span>80%+</span></div><div class="l3s">Colour: Jewish share of population</div>`;
+  const grad=m==='change'?`<div class="l3g" style="background:linear-gradient(90deg,rgb(214,39,40),rgb(245,150,30),rgb(46,160,67))"></div><div class="l3a"><span>decline</span><span>stable</span><span>growth</span></div>`
+   :m==='war'?`<div class="l3r"><i style="background:rgb(214,39,40)"></i>destruction documented</div><div class="l3r"><i style="background:rgb(140,140,140)"></i>no data in table</div><div class="l3r"><i style="background:rgba(60,50,45,.25)"></i>pre-war height (ghost)</div>`
+   :m==='inst'?Object.values(ICO).map(o=>`<div class="l3r"><i style="background:${o.color}"></i>${o.label}</div>`).join('')
+   :m==='density'?`<div class="l3g" style="background:linear-gradient(90deg,rgb(46,160,67),rgb(245,200,40),rgb(214,39,40))"></div><div class="l3a"><span>fewer</span><span>more Jews per hexagon (~28 km)</span></div>`
+   :`<div class="l3g" style="background:linear-gradient(90deg,rgb(46,160,67),rgb(245,150,30),rgb(214,39,40))"></div><div class="l3a"><span>20%</span><span>50%</span><span>80%+</span></div><div class="l3s">Colour: Jewish share of population</div>`;
   const hint={pop:'Height: number of Jews',share:'Height: Jewish share, %',change:'Height: Jews in this period · colour: vs previous period',war:'Height: Jews on the eve of the war',inst:'Height: institutions recorded in the table',density:'Height and colour: Jews summed per hexagon'}[m];
   leg3.innerHTML=`<div class="l3m">${MODES3D.map(([k,l])=>`<button data-m="${k}" class="${k===m?'on':''}">${l}</button>`).join('')}</div>
    <div class="l3s">${hint}</div>${grad}
-   ${war&&PERIODS[S.p].id!=='The Holocaust'?'<div class="l3s" style="color:#ffb27a">Shown for 1939–1945</div>':''}
+   ${war&&PERIODS[S.p].id!=='The Holocaust'?'<div class="l3s" style="color:var(--accent)">Shown for 1939–1945</div>':''}
    ${demoIn?'<div class="l3n">Demo data added for missing cities · census 1897, needs verification</div>':''}
    <div class="l3n">Drag: pan · right-drag / two fingers: tilt and rotate</div>`;
   leg3.querySelectorAll('[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation(); S.mode3D=b.dataset.m; if(S.mode3D==='war'&&PERIODS[S.p].id!=='The Holocaust') setPeriod(PERIODS.length-1); else update3D();});
@@ -17893,7 +17907,7 @@ function set3D(on){
     if(!deckgl){
       deckgl=new deck.Deck({parent:deckEl,width:'100%',height:'100%',initialViewState:v0,
         controller:{dragRotate:true,touchRotate:true,maxPitch:60},
-        effects:[new deck.LightingEffect({amb:new deck.AmbientLight({color:[255,255,255],intensity:1.1}),dir:new deck.DirectionalLight({color:[255,240,225],intensity:1.6,direction:[-3,-6,-4]})})],
+        effects:[new deck.LightingEffect({amb:new deck.AmbientLight({color:[255,255,255],intensity:1.45}),dir:new deck.DirectionalLight({color:[255,255,255],intensity:1.0,direction:[-3,-6,-4]})})],
         getTooltip:tip3D,
         onClick:info=>{ const o=info.object; if(!o||!o.id) return; isTouchUI()?mobilePreview(DATA.find(d=>d.id===o.id)):select(o.id); },
         onViewStateChange:({viewState})=>{curVS=viewState;},
@@ -17910,6 +17924,13 @@ function set3D(on){
 function fly3D(d){ if(!deckgl) return; const vs=curVS||viewFromSVG();
   deckgl.setProps({initialViewState:{longitude:d.lon,latitude:d.lat-0.12,zoom:Math.max(vs.zoom,7.1),pitch:D3CFG.pitch,bearing:vs.bearing||D3CFG.bearing,transitionDuration:1100,transitionInterpolator:new deck.FlyToInterpolator()}}); }
 
+/* ---------- version history ---------- */
+function openVer(){ document.getElementById('vmodal').classList.add('show'); }
+document.getElementById('verBadge').onclick=e=>{e.stopPropagation();openVer();};
+document.getElementById('vclose').onclick=()=>document.getElementById('vmodal').classList.remove('show');
+document.getElementById('vmodal').onclick=e=>{ if(e.target.id==='vmodal') e.currentTarget.classList.remove('show'); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.getElementById('vmodal').classList.remove('show'); });
+
 /* ---------- top drawer menu ---------- */
 const DV={
  map:()=>`<h2>Historical Atlas</h2><p>An interactive map of Jewish communities in Belarusian shtetls — from their emergence to their destruction in the Holocaust. Move along the timeline, open a shtetl, explore its population, institutions and collection materials.</p>
@@ -17918,7 +17939,7 @@ const DV={
    <a class="extlink" href="#" target="_blank" rel="noopener"><span>Virtual Belarusian Jewish Museum<small>Main museum website · link to be provided</small></span><span>↗</span></a>
    <a class="extlink" href="#" target="_blank" rel="noopener"><span>Belarusian Cultural Centre<small>Partner website · link to be provided</small></span><span>↗</span></a>
    <div class="contacts"><b>Contact the museum</b><br>info@museum.example · +000 000 000 00<br><span style="color:var(--muted)">Contacts to be provided by the client</span></div>
-   <div style="margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)">© ${new Date().getFullYear()} Belarusian Cultural Centre Ltd. All rights reserved.</div>`,
+   <div style="margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)">© ${new Date().getFullYear()} Belarusian Cultural Centre Ltd. All rights reserved.<br><button class="link" onclick="openVer()" style="margin-top:6px">Prototype V.4 · version history</button></div>`,
  about:()=>`<h2>About the project</h2><p>The map is an exhibition format of the Virtual Belarusian Jewish Museum. It brings together spatial history, demographic data and the museum's digital collection in one environment.</p><p>It works as an exhibition, a research infrastructure and an educational resource, for scholars, students, descendants of Belarusian Jews and the wider public.</p><p>Data: research table of ${DATA.length} mapped shtetls · historical borders are approximate.</p>`,
  az:()=>`<h2>Shtetls A–Z</h2><input class="dsearch" id="azq" placeholder="Search by name (English, Belarusian, Yiddish, Polish)"><div class="az" id="azList"></div>`,
  periods:()=>`<h2>Periods</h2>`+PERIODS.map((p,i)=>`<a class="extlink" href="#" data-p="${i}"><span>${p.name}<small>${p.dates}</small></span><span>›</span></a>`).join(''),
