@@ -398,6 +398,38 @@ body.mode3d #leg3d{display:block}
 .vitem.cur{border-left-color:var(--accent)}
 .vh{display:flex;align-items:center;gap:8px;margin-bottom:2px}.vh b{font-family:var(--serif);font-size:17px;color:var(--ink)}
 .vh span{font-size:11px;background:var(--accent);color:#fff;padding:1px 7px;border-radius:10px}
+
+#leg3d .l3h{width:100%;display:flex;justify-content:space-between;background:none;border:0;padding:0 0 8px;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+#leg3d.closed{padding-bottom:2px}
+#leg3d.closed .l3h{padding-bottom:6px}
+#leg3d.closed .l3b{display:none}
+.mround{display:none}
+@media (max-width:760px){
+  .mround{position:fixed;left:10px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:36;color:var(--ink);align-items:center;justify-content:center}
+  #mFilterBtn{display:flex;top:68px}
+  #m3Btn{top:118px}
+  body.mode3d:not(.sheet-full) #m3Btn{display:flex}
+  .mround.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  body.sheet-full .mround{display:none!important}
+  /* filter chips hidden until the funnel button is tapped */
+  .rail{left:58px!important;top:71px!important;display:none!important}
+  body.filters-open .rail{display:flex!important}
+  /* 3D legend: compact, opened by its own button, chip row on top */
+  #leg3d{display:none!important;top:118px;bottom:auto!important;left:58px!important;right:60px!important;width:auto!important;max-height:none;padding:8px 10px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);background:var(--card)}
+  body.mode3d.leg3-open:not(.sheet-full) #leg3d{display:block!important}
+  body.mode3d.leg3-open.filters-open #leg3d{top:118px}
+  #leg3d .l3h{display:none}
+  #leg3d.closed .l3b{display:block}
+  #leg3d .l3m{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -10px 6px;padding:0 10px}
+  #leg3d .l3m::-webkit-scrollbar{display:none}
+  #leg3d .l3m button{flex:none;font-size:12.5px;padding:6px 11px}
+  #leg3d .l3s{font-size:11.5px;margin:2px 0}
+  #leg3d .l3n{font-size:10px;margin-top:4px}
+  #leg3d .l3r{font-size:11.5px;margin:2px 0}
+  /* Map key: limited height, scrollable, header always visible */
+  .legend .lg-body{max-height:42vh;overflow-y:auto}
+  .legend:not(.closed){max-width:calc(100vw - 20px)}
+}
 </style>
 </head>
 <body>
@@ -437,6 +469,8 @@ body.mode3d #leg3d{display:block}
 
 <div class="msearch" id="msearch"><button class="mb" id="mburger" aria-label="Menu"><span></span></button><input id="mq" placeholder="Search a shtetl…" autocomplete="off"><div class="mlogo">✱</div></div>
 <div class="mresults" id="mresults"></div>
+<button class="mround" id="mFilterBtn" aria-label="Filters"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
+<button class="mround" id="m3Btn" aria-label="3D view modes"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 20V12M10 20V6M15 20V10M20 20V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 <div class="vmodal" id="vmodal"><div class="vbox">
   <button class="vclose" id="vclose" aria-label="Close">×</button>
   <div class="pop-cap">Prototype</div><div class="pop-title" style="font-size:24px">Version history</div>
@@ -17877,11 +17911,14 @@ function renderLeg3(){
    :m==='density'?`<div class="l3g" style="background:linear-gradient(90deg,rgb(46,160,67),rgb(245,200,40),rgb(214,39,40))"></div><div class="l3a"><span>fewer</span><span>more Jews per hexagon (~28 km)</span></div>`
    :`<div class="l3g" style="background:linear-gradient(90deg,rgb(46,160,67),rgb(245,150,30),rgb(214,39,40))"></div><div class="l3a"><span>20%</span><span>50%</span><span>80%+</span></div><div class="l3s">Colour: Jewish share of population</div>`;
   const hint={pop:'Height: number of Jews',share:'Height: Jewish share, %',change:'Height: Jews in this period · colour: vs previous period',war:'Height: Jews on the eve of the war',inst:'Height: institutions recorded in the table',density:'Height and colour: Jews summed per hexagon'}[m];
-  leg3.innerHTML=`<div class="l3m">${MODES3D.map(([k,l])=>`<button data-m="${k}" class="${k===m?'on':''}">${l}</button>`).join('')}</div>
+  const lab=MODES3D.find(x=>x[0]===m)[1];
+  leg3.innerHTML=`<button class="l3h" id="l3h"><span>3D VIEW · ${lab}</span><span>${S.leg3Closed?'▸':'▾'}</span></button><div class="l3b"><div class="l3m">${MODES3D.map(([k,l])=>`<button data-m="${k}" class="${k===m?'on':''}">${l}</button>`).join('')}</div>
    <div class="l3s">${hint}</div>${grad}
    ${war&&PERIODS[S.p].id!=='The Holocaust'?'<div class="l3s" style="color:var(--accent)">Shown for 1939–1945</div>':''}
    ${demoIn?'<div class="l3n">Demo data added for missing cities · census 1897, needs verification</div>':''}
-   <div class="l3n">Drag: pan · right-drag / two fingers: tilt and rotate</div>`;
+   <div class="l3n">Drag: pan · right-drag / two fingers: tilt and rotate</div></div>`;
+  leg3.classList.toggle('closed',!!S.leg3Closed);
+  document.getElementById('l3h').onclick=e=>{e.stopPropagation();S.leg3Closed=!S.leg3Closed;renderLeg3();};
   leg3.querySelectorAll('[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation(); S.mode3D=b.dataset.m; if(S.mode3D==='war'&&PERIODS[S.p].id!=='The Holocaust') setPeriod(PERIODS.length-1); else update3D();});
 }
 function update3D(){ if(!deckgl) return; deckgl.setProps({layers:layers3D()}); renderLeg3(); }
@@ -17930,6 +17967,10 @@ document.getElementById('verBadge').onclick=e=>{e.stopPropagation();openVer();};
 document.getElementById('vclose').onclick=()=>document.getElementById('vmodal').classList.remove('show');
 document.getElementById('vmodal').onclick=e=>{ if(e.target.id==='vmodal') e.currentTarget.classList.remove('show'); };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.getElementById('vmodal').classList.remove('show'); });
+
+/* ---------- mobile toggles: filters row & 3D modes ---------- */
+document.getElementById('mFilterBtn').onclick=e=>{e.stopPropagation(); document.body.classList.toggle('filters-open'); document.getElementById('mFilterBtn').classList.toggle('on',document.body.classList.contains('filters-open')); if(!document.body.classList.contains('filters-open')&&S.openPop){S.openPop=null;renderRail();}};
+document.getElementById('m3Btn').onclick=e=>{e.stopPropagation(); document.body.classList.toggle('leg3-open'); document.getElementById('m3Btn').classList.toggle('on',document.body.classList.contains('leg3-open'));};
 
 /* ---------- top drawer menu ---------- */
 const DV={
